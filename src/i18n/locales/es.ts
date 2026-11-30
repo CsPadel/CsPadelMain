@@ -1036,10 +1036,23 @@ const es = {
           soldOut: "Completo",
           roomLabel: "Habitación",
           occupancyLabel: "Ocupación",
+          recommended: "Recomendada",
           tiers: {
-            top: { name: "Nivel alto", description: "" },
-            mid: { name: "Nivel medio", description: "" },
-            low: { name: "Nivel básico", description: "" },
+            low: {
+              name: "Deluxe Room",
+              summary: "Habitación luminosa con salón integrado y todos los detalles para una estancia perfecta.",
+              description: "Esta habitación de 28 m² cuenta con cama king size y sofá cama, dos terrazas o dos terrazas y un balcón, salón integrado y otras comodidades para una estancia perfecta, como aire acondicionado, dos televisores, baño abierto y ducha efecto lluvia.",
+            },
+            mid: {
+              name: "Deluxe Room with Swimming Pool",
+              summary: "Elegante habitación con salón integrado y acceso semiprivado a jardín y piscina.",
+              description: "Habitación de 28 m² con acceso directo a la zona de piscina semiprivada, con terraza y jardín. Tiene cama king size, salón integrado y sofá cama. También dispone de otras comodidades para que tu estancia sea perfecta, como aire acondicionado, televisión, baño abierto y ducha efecto lluvia.",
+            },
+            top: {
+              name: "Junior Suite with Swimming Pool",
+              summary: "Encantadora y amplia junior suite con salón, terraza y piscina semiprivada.",
+              description: "Las Junior Suites miden entre 28 y 33 m² y tienen acceso directo a una zona de piscina semiprivada, además de una terraza amueblada con mesa, sillas y tumbonas. Cuentan con cama king size, sofá cama individual y baño abierto con ducha efecto lluvia.",
+            },
           },
           perPerson: "por persona",
           rooms: {

@@ -503,9 +503,9 @@ function clientEmailBody(copy, firstName, data) {
 }
 
 /** Room tiers, as the team sees them in the sheet and emails. */
-const ROOM_TIER_LABELS_EN = { top: 'Top tier', mid: 'Mid tier', low: 'Low tier' };
+const ROOM_TIER_LABELS_EN = { low: 'Deluxe Room', mid: 'Deluxe Room with Swimming Pool', top: 'Junior Suite with Swimming Pool' };
 
-/** "Top tier · Shared room"; just "Shared room" for bookings made before tiers. */
+/** "Deluxe Room · Shared room"; just "Shared room" for bookings made before tiers. */
 function roomLabelEn(data) {
   const room = data.room === 'private' ? 'Private room' : 'Shared room';
   const tier = ROOM_TIER_LABELS_EN[data.roomTier];
@@ -714,7 +714,7 @@ const PAYMENT_EMAIL_COPY = {
     labels: { ref: 'Booking reference', retreat: 'Retreat', dates: 'Dates', room: 'Room', guests: 'Guests', total: 'Retreat total', discount: 'Discount', paid: 'Paid today', balance: 'Balance' },
     retreat: 'Menorca Padel Retreat, Barceló Nura',
     rooms: { shared: 'Shared room', private: 'Private room' },
-    tiers: { top: 'Top tier', mid: 'Mid tier', low: 'Low tier' },
+    tiers: { low: 'Deluxe Room', mid: 'Deluxe Room with Swimming Pool', top: 'Junior Suite with Swimming Pool' },
     paidInFull: 'Paid in full',
     balanceDueBy: function (amount, date) { return amount + ' by ' + date; },
     balanceBlock: function (amount, date) { return 'Your balance of <strong>' + amount + '</strong> is due by <strong>' + date + '</strong>. You can pay it online at any time before then:'; },
@@ -745,7 +745,7 @@ const PAYMENT_EMAIL_COPY = {
     labels: { ref: 'Referencia', retreat: 'Retiro', dates: 'Fechas', room: 'Habitación', guests: 'Personas', total: 'Total del retiro', discount: 'Descuento', paid: 'Pagado hoy', balance: 'Saldo' },
     retreat: 'Retiro de Pádel en Menorca, Barceló Nura',
     rooms: { shared: 'Habitación compartida', private: 'Habitación privada' },
-    tiers: { top: 'Nivel alto', mid: 'Nivel medio', low: 'Nivel básico' },
+    tiers: { low: 'Deluxe Room', mid: 'Deluxe Room with Swimming Pool', top: 'Junior Suite with Swimming Pool' },
     paidInFull: 'Pagado por completo',
     balanceDueBy: function (amount, date) { return amount + ' antes del ' + date; },
     balanceBlock: function (amount, date) { return 'Tu saldo de <strong>' + amount + '</strong> se paga antes del <strong>' + date + '</strong>. Puedes pagarlo online cuando quieras hasta esa fecha:'; },
@@ -776,7 +776,7 @@ const PAYMENT_EMAIL_COPY = {
     labels: { ref: 'Référence', retreat: 'Retraite', dates: 'Dates', room: 'Chambre', guests: 'Participants', total: 'Total de la retraite', discount: 'Réduction', paid: 'Réglé aujourd’hui', balance: 'Solde' },
     retreat: 'Retraite Padel à Minorque, Barceló Nura',
     rooms: { shared: 'Chambre partagée', private: 'Chambre individuelle' },
-    tiers: { top: 'Catégorie supérieure', mid: 'Catégorie intermédiaire', low: 'Catégorie standard' },
+    tiers: { low: 'Deluxe Room', mid: 'Deluxe Room with Swimming Pool', top: 'Junior Suite with Swimming Pool' },
     paidInFull: 'Entièrement réglé',
     balanceDueBy: function (amount, date) { return amount + ' avant le ' + date; },
     balanceBlock: function (amount, date) { return 'Votre solde de <strong>' + amount + '</strong> est à régler avant le <strong>' + date + '</strong>. Vous pouvez le payer en ligne à tout moment d’ici là :'; },

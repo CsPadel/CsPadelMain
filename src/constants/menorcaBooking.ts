@@ -10,7 +10,10 @@
  * every date.
  */
 
-/** Room tier, from the most to the least premium accommodation. */
+/**
+ * Room at Barceló Nura: low = Deluxe Room, mid = Deluxe Room with Swimming
+ * Pool, top = Junior Suite with Swimming Pool.
+ */
 export type RoomTier = 'top' | 'mid' | 'low';
 /** Whether the guest shares the room or has it to themselves. */
 export type RoomType = 'shared' | 'private';
@@ -34,7 +37,10 @@ export const MENORCA_2027_DATES: RetreatDate[] = [
   { id: '2027-10-06', start: '2027-10-06', end: '2027-10-10' },
 ];
 
-export const ROOM_TIERS: RoomTier[] = ['top', 'mid', 'low'];
+/** In display order: cheapest on the left, the recommended suite on the right. */
+export const ROOM_TIERS: RoomTier[] = ['low', 'mid', 'top'];
+/** The room the team would like guests to choose; highlighted in the form. */
+export const RECOMMENDED_TIER: RoomTier = 'top';
 export const ROOM_TYPES: RoomType[] = ['shared', 'private'];
 
 /** Price per person for each tier and room type. */
@@ -48,10 +54,14 @@ export const ROOM_PRICES: Record<RoomTier, Record<RoomType, number>> = {
 export const LOWEST_PRICE = Math.min(...ROOM_TIERS.flatMap((tier) => ROOM_TYPES.map((room) => ROOM_PRICES[tier][room])));
 
 /** English labels for Stripe, the sheet and the team emails. */
-export const ROOM_TIER_LABELS: Record<RoomTier, string> = { top: 'Top tier', mid: 'Mid tier', low: 'Low tier' };
+export const ROOM_TIER_LABELS: Record<RoomTier, string> = {
+  low: 'Deluxe Room',
+  mid: 'Deluxe Room with Swimming Pool',
+  top: 'Junior Suite with Swimming Pool',
+};
 export const ROOM_TYPE_LABELS: Record<RoomType, string> = { shared: 'Shared room', private: 'Private room' };
 
-/** "Top tier · Shared room"; just "Shared room" for bookings made before tiers. */
+/** "Deluxe Room · Shared room"; just "Shared room" for bookings made before tiers. */
 export function roomLabel(room: RoomType, tier?: RoomTier | ''): string {
   return tier ? `${ROOM_TIER_LABELS[tier]} · ${ROOM_TYPE_LABELS[room]}` : ROOM_TYPE_LABELS[room];
 }
@@ -73,6 +83,8 @@ export const MAX_GUESTS = 6;
  */
 export const DISCOUNT_CODES: Record<string, number> = {
   'PADEL&RESTORE': 10,
+  PADELZEST10: 10,
+  'PZCP202720!': 20,
 };
 
 export interface Discount {

@@ -1036,10 +1036,23 @@ const en = {
           soldOut: "Sold out",
           roomLabel: "Room",
           occupancyLabel: "Occupancy",
+          recommended: "Recommended",
           tiers: {
-            top: { name: "Top tier", description: "" },
-            mid: { name: "Mid tier", description: "" },
-            low: { name: "Low tier", description: "" },
+            low: {
+              name: "Deluxe Room",
+              summary: "Bright room with integrated living room and all the details for a perfect stay.",
+              description: "This 28 sqm room comes with a king-size bed and sofa bed, two terraces or two terraces and a balcony, integrated living room and other amenities to ensure a perfect stay, such as air conditioning, two televisions, open bathroom and a rainfall shower.",
+            },
+            mid: {
+              name: "Deluxe Room with Swimming Pool",
+              summary: "Elegant room with an integrated living room and semi-private access to a garden and pool.",
+              description: "28 sqm room with direct access to the semi-private pool area with a terrace and garden. It has a king-size bed, integrated living room and a sofa bed. It also features other amenities to make your stay perfect, such as air conditioning, TV, an open bathroom and a rainfall shower.",
+            },
+            top: {
+              name: "Junior Suite with Swimming Pool",
+              summary: "Charming and spacious junior suite with living room, terrace and semi-private pool.",
+              description: "Junior Suites measure between 28 and 33 square metres and benefit from direct access to a semi-private pool area, as well as a furnished terrace with table, chairs and sun loungers. They feature a king-size bed, a single sofa bed and an open-concept bathroom with a rainfall shower.",
+            },
           },
           perPerson: "per person",
           rooms: {
