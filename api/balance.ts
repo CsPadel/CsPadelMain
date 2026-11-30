@@ -7,7 +7,7 @@
  * PAYMENT_WEBHOOK_SECRET, so the amount cannot be changed in the URL. Each
  * click makes a fresh payment page, so the link keeps working until it is used.
  */
-import { findRetreatDate } from '../src/constants/menorcaBooking.js';
+import { ROOM_TIERS, findRetreatDate, roomLabel as describeRoom, type RoomTier } from '../src/constants/menorcaBooking.js';
 import { WHATSAPP_CONCIERGE_NUMBER } from '../src/constants/urls.js';
 
 // Shown as text, never a mailto: link (see src/constants/forms.ts). That file
@@ -45,7 +45,8 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const dates = formatDateRange(date.start, date.end);
-  const roomLabel = token.room === 'private' ? 'Private room' : 'Shared room';
+  const tier = ROOM_TIERS.includes(token.tier as RoomTier) ? (token.tier as RoomTier) : '';
+  const roomLabel = describeRoom(token.room === 'private' ? 'private' : 'shared', tier);
   const balance = token.balancePence / 100;
   const prefix = token.locale === 'en' ? '' : `/${token.locale}`;
 
@@ -70,6 +71,7 @@ export async function GET(request: Request): Promise<Response> {
     dates,
     room: roomLabel,
     room_type: token.room,
+    room_tier: tier,
     guests: String(token.guests),
     first_name: token.firstName,
     last_name: token.lastName,

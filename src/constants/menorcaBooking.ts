@@ -5,10 +5,14 @@
  * again to decide what to charge, so a price edited in the browser is never
  * trusted.
  *
- * To update: change a price here, or set `soldOut: true` to stop new bookings
- * for a date. Prices are per person, in pounds.
+ * To update: change a price in ROOM_PRICES, or set `soldOut: true` to stop
+ * new bookings for a date. Prices are per person, in pounds, and the same for
+ * every date.
  */
 
+/** Room tier, from the most to the least premium accommodation. */
+export type RoomTier = 'top' | 'mid' | 'low';
+/** Whether the guest shares the room or has it to themselves. */
 export type RoomType = 'shared' | 'private';
 
 export interface RetreatDate {
@@ -17,21 +21,40 @@ export interface RetreatDate {
   /** ISO dates (YYYY-MM-DD), arrival and departure. */
   start: string;
   end: string;
-  prices: Record<RoomType, number>;
   soldOut?: boolean;
 }
 
 export const MENORCA_2027_DATES: RetreatDate[] = [
-  { id: '2027-04-28', start: '2027-04-28', end: '2027-05-02', prices: { shared: 1850, private: 2400 } },
-  { id: '2027-05-05', start: '2027-05-05', end: '2027-05-09', prices: { shared: 1850, private: 2400 } },
-  { id: '2027-06-02', start: '2027-06-02', end: '2027-06-06', prices: { shared: 1850, private: 2400 } },
-  { id: '2027-09-15', start: '2027-09-15', end: '2027-09-19', prices: { shared: 1950, private: 2500 } },
-  { id: '2027-09-22', start: '2027-09-22', end: '2027-09-26', prices: { shared: 1850, private: 2400 } },
-  { id: '2027-09-29', start: '2027-09-29', end: '2027-10-03', prices: { shared: 1850, private: 2400 } },
-  { id: '2027-10-06', start: '2027-10-06', end: '2027-10-10', prices: { shared: 1850, private: 2400 } },
+  { id: '2027-04-28', start: '2027-04-28', end: '2027-05-02' },
+  { id: '2027-05-05', start: '2027-05-05', end: '2027-05-09' },
+  { id: '2027-06-02', start: '2027-06-02', end: '2027-06-06' },
+  { id: '2027-09-15', start: '2027-09-15', end: '2027-09-19' },
+  { id: '2027-09-22', start: '2027-09-22', end: '2027-09-26' },
+  { id: '2027-09-29', start: '2027-09-29', end: '2027-10-03' },
+  { id: '2027-10-06', start: '2027-10-06', end: '2027-10-10' },
 ];
 
+export const ROOM_TIERS: RoomTier[] = ['top', 'mid', 'low'];
 export const ROOM_TYPES: RoomType[] = ['shared', 'private'];
+
+/** Price per person for each tier and room type. */
+export const ROOM_PRICES: Record<RoomTier, Record<RoomType, number>> = {
+  top: { shared: 1850, private: 2400 },
+  mid: { shared: 1775, private: 2300 },
+  low: { shared: 1700, private: 2200 },
+};
+
+/** The cheapest place on the retreat, for "From £…" labels. */
+export const LOWEST_PRICE = Math.min(...ROOM_TIERS.flatMap((tier) => ROOM_TYPES.map((room) => ROOM_PRICES[tier][room])));
+
+/** English labels for Stripe, the sheet and the team emails. */
+export const ROOM_TIER_LABELS: Record<RoomTier, string> = { top: 'Top tier', mid: 'Mid tier', low: 'Low tier' };
+export const ROOM_TYPE_LABELS: Record<RoomType, string> = { shared: 'Shared room', private: 'Private room' };
+
+/** "Top tier · Shared room"; just "Shared room" for bookings made before tiers. */
+export function roomLabel(room: RoomType, tier?: RoomTier | ''): string {
+  return tier ? `${ROOM_TIER_LABELS[tier]} · ${ROOM_TYPE_LABELS[room]}` : ROOM_TYPE_LABELS[room];
+}
 
 /** From the booking terms: a £150 deposit per person secures a place. */
 export const DEPOSIT_PER_PERSON = 150;
@@ -88,7 +111,7 @@ export function isBookable(date: RetreatDate, now: Date = new Date()): boolean {
 }
 
 export interface BookingQuote {
-  /** Price per person for the chosen room, before any discount. */
+  /** Price per person for the chosen tier and room, before any discount. */
   pricePerPerson: number;
   /** Whole retreat, all guests, before any discount. */
   subtotal: number;
@@ -108,13 +131,14 @@ export interface BookingQuote {
 
 export function quote(
   date: RetreatDate,
+  tier: RoomTier,
   room: RoomType,
   guests: number,
   discount?: Discount,
   options: { payInFull?: boolean; now?: Date } = {},
 ): BookingQuote {
   const now = options.now ?? new Date();
-  const pricePerPerson = date.prices[room];
+  const pricePerPerson = ROOM_PRICES[tier][room];
   const discountPercent = discount?.percent ?? 0;
   // Worked out in pence so a discounted price like £1,572.50 stays exact.
   const subtotalPence = pricePerPerson * 100 * guests;

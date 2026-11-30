@@ -86,6 +86,8 @@ export interface BalanceToken {
   ref: string;
   dateId: string;
   room: string;
+  /** Room tier ('top' | 'mid' | 'low'); missing on links sent before tiers. */
+  tier?: string;
   guests: number;
   /** Amount left to pay, in pence. */
   balancePence: number;

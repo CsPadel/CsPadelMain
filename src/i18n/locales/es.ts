@@ -123,14 +123,14 @@ const es = {
           ctaTitle: "¿Listo para Menorca?",
           ctaText: "Un depósito de £150 asegura tu plaza en un retiro de 2027. Escríbenos para reservar la tuya, o planifica un retiro privado para tu propio grupo, cualquier semana del año.",
           ctaBtn: "Consulta sobre Menorca",
-          ctaPrice: "Desde £1.850 por persona",
+          ctaPrice: "Desde £1.700 por persona",
           ctaPriceNote: "(sujeto a cambios)",
           faqEyebrow: "Antes de Reservar",
           faqTitle: "Preguntas Frecuentes",
           faqTermsLink: "Lee las condiciones de reserva completas",
           faq: [
             { q: "¿Necesito experiencia en pádel?", a: "No. Nuestros retiros están abiertos a todos los niveles. El coaching se organiza por nivel, desde quien empieza con lo básico hasta jugadores avanzados que quieren pulir su juego." },
-            { q: "¿Cuánto cuesta el retiro?", a: "Desde £1.850 por persona. El precio depende de las fechas que elijas y está sujeto a cambios hasta que se confirme tu reserva." },
+            { q: "¿Cuánto cuesta el retiro?", a: "Desde £1.700 por persona. El precio depende de la habitación que elijas y está sujeto a cambios hasta que se confirme tu reserva." },
             { q: "¿Qué incluye?", a: "Alojamiento en el Barceló Nura, todas las comidas, coaching y partidos, transporte local, actividades y experiencias en la isla, y traslados privados desde y hasta el aeropuerto de Mahón." },
             { q: "¿Están incluidos los vuelos?", a: "No. Los vuelos y el seguro de viaje no están incluidos. Nuestro equipo puede aconsejarte sobre las mejores rutas." },
             { q: "¿Cómo reservo mi plaza?", a: "Un depósito de £150 por persona asegura tu plaza. El saldo total se paga 30 días antes de la fecha de inicio." },
@@ -1035,6 +1035,12 @@ const es = {
           fromPrice: "Desde {{price}}",
           soldOut: "Completo",
           roomLabel: "Habitación",
+          occupancyLabel: "Ocupación",
+          tiers: {
+            top: { name: "Nivel alto", description: "" },
+            mid: { name: "Nivel medio", description: "" },
+            low: { name: "Nivel básico", description: "" },
+          },
           perPerson: "por persona",
           rooms: {
             shared: {

@@ -9,14 +9,18 @@ import { ENQUIRY_ENDPOINT } from '../constants/forms';
 import { getWhatsAppConciergeUrl } from '../constants/urls';
 import {
   DEPOSIT_PER_PERSON,
+  LOWEST_PRICE,
   MENORCA_2027_DATES,
   MAX_GUESTS,
+  ROOM_PRICES,
+  ROOM_TIERS,
   ROOM_TYPES,
   findDiscount,
   isBookable,
   quote,
   type Discount,
   type RetreatDate,
+  type RoomTier,
   type RoomType,
 } from '../constants/menorcaBooking';
 
@@ -118,7 +122,7 @@ function DatePicker({
         <span>
           <span className="block text-brand-dark text-base font-light">{formatRange(value, locale)}</span>
           <span className="block text-brand-dark/55 text-xs font-light mt-0.5">
-            {t('bookingForm.retreat.fromPrice', { price: gbp(value.prices.shared, locale) })}
+            {t('bookingForm.retreat.fromPrice', { price: gbp(LOWEST_PRICE, locale) })}
           </span>
         </span>
         <ChevronDown
@@ -150,7 +154,7 @@ function DatePicker({
                   <span className="text-sm font-light text-brand-dark">{formatRange(date, locale)}</span>
                   <span className="flex items-center gap-3 text-xs font-light text-brand-dark/60">
                     {available
-                      ? t('bookingForm.retreat.fromPrice', { price: gbp(date.prices.shared, locale) })
+                      ? t('bookingForm.retreat.fromPrice', { price: gbp(LOWEST_PRICE, locale) })
                       : t('bookingForm.retreat.soldOut')}
                     {selected && <Check className="w-3.5 h-3.5 text-brand-gold-deep" />}
                   </span>
@@ -178,6 +182,8 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
   const firstOpen = useMemo(() => MENORCA_2027_DATES.find((d) => isBookable(d)) ?? MENORCA_2027_DATES[0], []);
   const [stepIndex, setStepIndex] = useState(0);
   const [date, setDate] = useState<RetreatDate>(firstOpen);
+  // Opens on the lowest tier, so the first price a guest sees is the "From" price.
+  const [tier, setTier] = useState<RoomTier>('low');
   const [room, setRoom] = useState<RoomType>('shared');
   const [guests, setGuests] = useState(1);
   const [details, setDetails] = useState<Details>(emptyDetails);
@@ -197,6 +203,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
     if (!open) return;
     setStepIndex(0);
     setDate(firstOpen);
+    setTier('low');
     setRoom('shared');
     setGuests(1);
     setDetails(emptyDetails);
@@ -226,9 +233,9 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
   }, [stepIndex, status]);
 
   const step: Step = STEPS[stepIndex];
-  const q = quote(date, room, guests, discount, { payInFull });
+  const q = quote(date, tier, room, guests, discount, { payInFull });
   // Inside the 30-day window the full amount is due anyway: no choice to make.
-  const mustPayInFull = quote(date, room, guests).payingInFull;
+  const mustPayInFull = quote(date, tier, room, guests).payingInFull;
 
   const applyCode = () => {
     const found = findDiscount(codeInput);
@@ -260,7 +267,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
   const summaryLines = (ref: string) => [
     `${t('bookingForm.whatsappIntro')} (${ref})`,
     '',
-    `${formatRange(date, locale)} · ${t(`bookingForm.retreat.rooms.${room}.name`)} · ${guests}`,
+    `${formatRange(date, locale)} · ${t(`bookingForm.retreat.tiers.${tier}.name`)} · ${t(`bookingForm.retreat.rooms.${room}.name`)} · ${guests}`,
     discount ? `${t('bookingForm.summary.discount', { code: discount.code, percent: discount.percent })}: -${gbp(q.discount, locale)}` : '',
     `${t('bookingForm.summary.total')}: ${gbp(q.total, locale)}`,
     `${details.firstName.trim()} ${details.lastName.trim()} · ${details.email.trim()} · ${details.phone.trim()}`,
@@ -277,6 +284,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
       dateId: date.id,
       dates: formatRange(date, 'en'),
       room,
+      roomTier: tier,
       guests,
       pricePerPerson: q.pricePerPerson,
       subtotal: q.subtotal,
@@ -460,6 +468,44 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
 
                       <div>
                         <p className={labelClass}>{t('bookingForm.retreat.roomLabel')}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                          {ROOM_TIERS.map((value) => {
+                            const selected = tier === value;
+                            const description = t(`bookingForm.retreat.tiers.${value}.description`);
+                            return (
+                              <button
+                                key={value}
+                                type="button"
+                                onClick={() => setTier(value)}
+                                aria-pressed={selected}
+                                className={`text-left px-5 py-4 rounded-card border transition-all duration-200 ${
+                                  selected
+                                    ? 'border-brand-gold bg-brand-gold/10'
+                                    : 'border-brand-dark/15 hover:border-brand-gold/45'
+                                }`}
+                              >
+                                <span className="flex items-center justify-between gap-3">
+                                  <span className="text-brand-dark text-sm font-light tracking-wide">
+                                    {t(`bookingForm.retreat.tiers.${value}.name`)}
+                                  </span>
+                                  {selected && <Check className="w-3.5 h-3.5 text-brand-gold-deep" />}
+                                </span>
+                                <span className="block text-brand-dark/60 text-xs font-light mt-1">
+                                  {t('bookingForm.retreat.fromPrice', { price: gbp(ROOM_PRICES[value].shared, locale) })}
+                                </span>
+                                {selected && description && (
+                                  <span className="block text-brand-dark/60 text-xs font-light leading-relaxed mt-2">
+                                    {description}
+                                  </span>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div>
+                        <p className={labelClass}>{t('bookingForm.retreat.occupancyLabel')}</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                           {ROOM_TYPES.map((value) => {
                             const selected = room === value;
@@ -485,7 +531,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
                                   className="block text-brand-gold-deep text-xl mt-1"
                                   style={{ fontFamily: 'var(--font-display)' }}
                                 >
-                                  {gbp(date.prices[value], locale)}
+                                  {gbp(ROOM_PRICES[tier][value], locale)}
                                   <span className="text-brand-dark/55 text-xs font-light ml-1.5" style={{ fontFamily: 'inherit' }}>
                                     {t('bookingForm.retreat.perPerson')}
                                   </span>
@@ -656,7 +702,8 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
                   {/* Price summary, on both steps */}
                   <div className="mt-9 rounded-card border border-brand-dark/12 bg-white p-5">
                     <p className="text-brand-dark text-sm font-light mb-4">
-                      {formatRange(date, locale)} · {t(`bookingForm.retreat.rooms.${room}.name`)} ·{' '}
+                      {formatRange(date, locale)} · {t(`bookingForm.retreat.tiers.${tier}.name`)} ·{' '}
+                      {t(`bookingForm.retreat.rooms.${room}.name`)} ·{' '}
                       {t('bookingForm.summary.guests', { count: guests })}
                     </p>
 
