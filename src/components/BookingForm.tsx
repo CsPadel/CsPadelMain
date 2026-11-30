@@ -12,6 +12,7 @@ import {
   LOWEST_PRICE,
   MENORCA_2027_DATES,
   MAX_GUESTS,
+  RECOMMENDED_TIER,
   ROOM_PRICES,
   ROOM_TIERS,
   ROOM_TYPES,
@@ -468,40 +469,51 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
 
                       <div>
                         <p className={labelClass}>{t('bookingForm.retreat.roomLabel')}</p>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-2">
                           {ROOM_TIERS.map((value) => {
                             const selected = tier === value;
-                            const description = t(`bookingForm.retreat.tiers.${value}.description`);
+                            const recommended = value === RECOMMENDED_TIER;
                             return (
                               <button
                                 key={value}
                                 type="button"
                                 onClick={() => setTier(value)}
                                 aria-pressed={selected}
-                                className={`text-left px-5 py-4 rounded-card border transition-all duration-200 ${
+                                className={`relative flex flex-col text-left px-4 pt-5 pb-4 rounded-card border transition-all duration-200 ${
                                   selected
                                     ? 'border-brand-gold bg-brand-gold/10'
-                                    : 'border-brand-dark/15 hover:border-brand-gold/45'
+                                    : recommended
+                                      ? 'border-brand-gold/50 hover:border-brand-gold'
+                                      : 'border-brand-dark/15 hover:border-brand-gold/45'
                                 }`}
                               >
-                                <span className="flex items-center justify-between gap-3">
-                                  <span className="text-brand-dark text-sm font-light tracking-wide">
-                                    {t(`bookingForm.retreat.tiers.${value}.name`)}
-                                  </span>
-                                  {selected && <Check className="w-3.5 h-3.5 text-brand-gold-deep" />}
-                                </span>
-                                <span className="block text-brand-dark/60 text-xs font-light mt-1">
-                                  {t('bookingForm.retreat.fromPrice', { price: gbp(ROOM_PRICES[value].shared, locale) })}
-                                </span>
-                                {selected && description && (
-                                  <span className="block text-brand-dark/60 text-xs font-light leading-relaxed mt-2">
-                                    {description}
+                                {recommended && (
+                                  <span className="absolute -top-2.5 left-4 px-2.5 py-0.5 rounded-full bg-brand-gold text-white text-[9px] uppercase tracking-[0.2em] font-semibold">
+                                    {t('bookingForm.retreat.recommended')}
                                   </span>
                                 )}
+                                <span className="flex items-start justify-between gap-2">
+                                  <span className="text-brand-dark text-sm font-light tracking-wide leading-snug">
+                                    {t(`bookingForm.retreat.tiers.${value}.name`)}
+                                  </span>
+                                  {selected && <Check className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-brand-gold-deep" />}
+                                </span>
+                                <span className="block text-brand-gold-deep text-xs font-medium mt-1.5">
+                                  {t('bookingForm.retreat.fromPrice', { price: gbp(ROOM_PRICES[value].shared, locale) })}
+                                </span>
+                                <span className="block text-brand-dark/60 text-xs font-light leading-relaxed mt-2">
+                                  {t(`bookingForm.retreat.tiers.${value}.summary`)}
+                                </span>
                               </button>
                             );
                           })}
                         </div>
+                        <p
+                          key={tier}
+                          className="mt-3 px-4 py-3 rounded-card bg-white/70 border border-brand-dark/8 text-brand-dark/65 text-xs font-light leading-relaxed"
+                        >
+                          {t(`bookingForm.retreat.tiers.${tier}.description`)}
+                        </p>
                       </div>
 
                       <div>

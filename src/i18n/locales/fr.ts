@@ -1036,10 +1036,23 @@ const fr = {
           soldOut: "Complet",
           roomLabel: "Chambre",
           occupancyLabel: "Occupation",
+          recommended: "Recommandée",
           tiers: {
-            top: { name: "Catégorie supérieure", description: "" },
-            mid: { name: "Catégorie intermédiaire", description: "" },
-            low: { name: "Catégorie standard", description: "" },
+            low: {
+              name: "Deluxe Room",
+              summary: "Chambre lumineuse avec salon intégré et tous les détails pour un séjour parfait.",
+              description: "Cette chambre de 28 m² dispose d'un lit king size et d'un canapé-lit, de deux terrasses ou de deux terrasses et un balcon, d'un salon intégré et d'autres équipements pour un séjour parfait, comme la climatisation, deux télévisions, une salle de bains ouverte et une douche à effet pluie.",
+            },
+            mid: {
+              name: "Deluxe Room with Swimming Pool",
+              summary: "Chambre élégante avec salon intégré et accès semi-privé à un jardin et une piscine.",
+              description: "Chambre de 28 m² avec accès direct à l'espace piscine semi-privé, avec terrasse et jardin. Elle dispose d'un lit king size, d'un salon intégré et d'un canapé-lit. Elle offre également d'autres équipements pour un séjour parfait, comme la climatisation, la télévision, une salle de bains ouverte et une douche à effet pluie.",
+            },
+            top: {
+              name: "Junior Suite with Swimming Pool",
+              summary: "Junior suite charmante et spacieuse avec salon, terrasse et piscine semi-privée.",
+              description: "Les Junior Suites mesurent entre 28 et 33 m² et bénéficient d'un accès direct à un espace piscine semi-privé, ainsi que d'une terrasse meublée avec table, chaises et transats. Elles disposent d'un lit king size, d'un canapé-lit simple et d'une salle de bains ouverte avec douche à effet pluie.",
+            },
           },
           perPerson: "par personne",
           rooms: {
