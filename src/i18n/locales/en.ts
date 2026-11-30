@@ -123,14 +123,14 @@ const en = {
           ctaTitle: "Ready for Menorca?",
           ctaText: "A £150 deposit secures your place on a 2027 retreat. Get in touch to reserve yours, or plan a private retreat for your own group, any week of the year.",
           ctaBtn: "Enquire About Menorca",
-          ctaPrice: "From £1,850 per person",
+          ctaPrice: "From £1,700 per person",
           ctaPriceNote: "(subject to change)",
           faqEyebrow: "Before You Book",
           faqTitle: "Frequently Asked Questions",
           faqTermsLink: "Read the full booking terms",
           faq: [
             { q: "Do I need padel experience?", a: "No. Our retreats welcome every level. Coaching is grouped by skill, from beginners building the foundations to advanced players refining their game." },
-            { q: "How much does the retreat cost?", a: "From £1,850 per person. The price depends on the dates you choose, and is subject to change until your booking is confirmed." },
+            { q: "How much does the retreat cost?", a: "From £1,700 per person. The price depends on the room you choose, and is subject to change until your booking is confirmed." },
             { q: "What's included?", a: "Accommodation at Barceló Nura, all meals, coaching and matchplay, local transport, activities and island experiences, and private transfers to and from Mahón Airport." },
             { q: "Are flights included?", a: "No. Flights and travel insurance are not included. Our team can advise on the best routes." },
             { q: "How do I secure my place?", a: "A £150 deposit per person secures your place. The total balance is due 30 days before the start date." },
@@ -1035,6 +1035,12 @@ const en = {
           fromPrice: "From {{price}}",
           soldOut: "Sold out",
           roomLabel: "Room",
+          occupancyLabel: "Occupancy",
+          tiers: {
+            top: { name: "Top tier", description: "" },
+            mid: { name: "Mid tier", description: "" },
+            low: { name: "Low tier", description: "" },
+          },
           perPerson: "per person",
           rooms: {
             shared: {

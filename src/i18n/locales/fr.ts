@@ -123,14 +123,14 @@ const fr = {
           ctaTitle: "Prêt pour Minorque ?",
           ctaText: "Un acompte de 150 £ garantit votre place pour une retraite 2027. Contactez-nous pour réserver la vôtre, ou organisez une retraite privée pour votre propre groupe, n'importe quelle semaine de l'année.",
           ctaBtn: "Se Renseigner sur Minorque",
-          ctaPrice: "À partir de 1 850 £ par personne",
+          ctaPrice: "À partir de 1 700 £ par personne",
           ctaPriceNote: "(sous réserve de modification)",
           faqEyebrow: "Avant de Réserver",
           faqTitle: "Questions Fréquentes",
           faqTermsLink: "Lire les conditions de réservation complètes",
           faq: [
             { q: "Faut-il déjà jouer au padel ?", a: "Non. Nos retraites accueillent tous les niveaux. Le coaching se fait par groupe de niveau, des débutants qui posent les bases aux joueurs confirmés qui affinent leur jeu." },
-            { q: "Combien coûte la retraite ?", a: "À partir de 1 850 £ par personne. Le prix dépend des dates choisies et peut changer jusqu'à la confirmation de votre réservation." },
+            { q: "Combien coûte la retraite ?", a: "À partir de 1 700 £ par personne. Le prix dépend de la chambre choisie et peut changer jusqu'à la confirmation de votre réservation." },
             { q: "Qu'est-ce qui est inclus ?", a: "L'hébergement au Barceló Nura, tous les repas, le coaching et les matchs, le transport local, les activités et expériences sur l'île, et les transferts privés depuis et vers l'aéroport de Mahón." },
             { q: "Les vols sont-ils inclus ?", a: "Non. Les vols et l'assurance voyage ne sont pas inclus. Notre équipe peut vous conseiller sur les meilleurs itinéraires." },
             { q: "Comment réserver ma place ?", a: "Un acompte de 150 £ par personne garantit votre place. Le solde total est dû 30 jours avant la date de début." },
@@ -1035,6 +1035,12 @@ const fr = {
           fromPrice: "À partir de {{price}}",
           soldOut: "Complet",
           roomLabel: "Chambre",
+          occupancyLabel: "Occupation",
+          tiers: {
+            top: { name: "Catégorie supérieure", description: "" },
+            mid: { name: "Catégorie intermédiaire", description: "" },
+            low: { name: "Catégorie standard", description: "" },
+          },
           perPerson: "par personne",
           rooms: {
             shared: {

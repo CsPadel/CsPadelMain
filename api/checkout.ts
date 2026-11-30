@@ -3,7 +3,7 @@
  * retreat booking and returns its URL. A Vercel Function, deployed next to
  * the static Astro site.
  *
- * The browser only sends what the guest chose (date, room, guest count,
+ * The browser only sends what the guest chose (date, room tier and type, guest count,
  * deposit or full payment, discount code) and their details. The amount is
  * worked out here from src/constants/menorcaBooking.ts, so nobody can change
  * the price they pay.
@@ -20,11 +20,14 @@
 // not guess extensions at runtime. Vercel compiles the .ts files to .js.
 import {
   MAX_GUESTS,
+  ROOM_TIERS,
   ROOM_TYPES,
   findDiscount,
   findRetreatDate,
   isBookable,
   quote,
+  roomLabel as describeRoom,
+  type RoomTier,
   type RoomType,
 } from '../src/constants/menorcaBooking.js';
 import {
@@ -43,6 +46,7 @@ interface CheckoutRequest {
   ref?: string;
   dateId?: string;
   room?: string;
+  roomTier?: string;
   guests?: number;
   firstName?: string;
   lastName?: string;
@@ -67,13 +71,15 @@ export async function POST(request: Request): Promise<Response> {
 
   const date = body.dateId ? findRetreatDate(body.dateId) : undefined;
   const room = body.room as RoomType;
+  // A page opened before room tiers sends no tier; it showed the top tier's prices.
+  const tier = (body.roomTier ?? 'top') as RoomTier;
   const guests = Number(body.guests);
   const email = (body.email ?? '').trim();
   const locale = toLocale(body.locale);
   const ref = (body.ref ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
 
   if (!date || !isBookable(date)) return json({ error: 'date_unavailable' }, 400);
-  if (!ROOM_TYPES.includes(room)) return json({ error: 'invalid_room' }, 400);
+  if (!ROOM_TYPES.includes(room) || !ROOM_TIERS.includes(tier)) return json({ error: 'invalid_room' }, 400);
   if (!Number.isInteger(guests) || guests < 1 || guests > MAX_GUESTS) {
     return json({ error: 'invalid_guests' }, 400);
   }
@@ -82,9 +88,9 @@ export async function POST(request: Request): Promise<Response> {
   const discount = body.discountCode ? findDiscount(body.discountCode) : undefined;
   if (body.discountCode && !discount) return json({ error: 'invalid_discount' }, 400);
 
-  const q = quote(date, room, guests, discount, { payInFull: body.payment === 'full' });
+  const q = quote(date, tier, room, guests, discount, { payInFull: body.payment === 'full' });
   const dates = formatDateRange(date.start, date.end);
-  const roomLabel = room === 'shared' ? 'Shared room' : 'Private room';
+  const roomLabel = describeRoom(room, tier);
   const firstName = (body.firstName ?? '').trim().slice(0, 100);
   const lastName = (body.lastName ?? '').trim().slice(0, 100);
 
@@ -118,6 +124,7 @@ export async function POST(request: Request): Promise<Response> {
     dates,
     room: roomLabel,
     room_type: room,
+    room_tier: tier,
     guests: String(guests),
     first_name: firstName,
     last_name: lastName,
