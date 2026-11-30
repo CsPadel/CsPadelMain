@@ -1037,6 +1037,7 @@ const es = {
           roomLabel: "Habitación",
           occupancyLabel: "Ocupación",
           recommended: "Recomendada",
+          descriptionLabel: "Descripción",
           tiers: {
             low: {
               name: "Deluxe Room",

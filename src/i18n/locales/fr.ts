@@ -1037,6 +1037,7 @@ const fr = {
           roomLabel: "Chambre",
           occupancyLabel: "Occupation",
           recommended: "Recommandée",
+          descriptionLabel: "Description",
           tiers: {
             low: {
               name: "Deluxe Room",

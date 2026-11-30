@@ -508,12 +508,17 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
                             );
                           })}
                         </div>
-                        <p
+                        <div
                           key={tier}
-                          className="mt-3 px-4 py-3 rounded-card bg-white/70 border border-brand-dark/8 text-brand-dark/65 text-xs font-light leading-relaxed"
+                          className="mt-3 px-4 py-3 rounded-card bg-white/70 border border-brand-dark/8"
                         >
-                          {t(`bookingForm.retreat.tiers.${tier}.description`)}
-                        </p>
+                          <p className="text-brand-dark text-[10px] uppercase tracking-[0.22em] font-semibold mb-1.5">
+                            {t('bookingForm.retreat.descriptionLabel')}
+                          </p>
+                          <p className="text-brand-dark/65 text-xs font-light leading-relaxed">
+                            {t(`bookingForm.retreat.tiers.${tier}.description`)}
+                          </p>
+                        </div>
                       </div>
 
                       <div>

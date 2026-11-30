@@ -67,6 +67,16 @@ const PAYMENT_HEADERS = [
   'Language', 'Stripe Session', 'Stripe Payment',
 ];
 
+// Bookings made with a discount code: one row per booking, added when its
+// first payment (deposit or full) arrives. "Discount Summary" totals them per
+// code with a formula, so it stays up to date on its own.
+const DISCOUNT_SHEET_NAME = 'Discount Codes';
+const DISCOUNT_SUMMARY_SHEET_NAME = 'Discount Summary';
+const DISCOUNT_HEADERS = [
+  'Paid At', 'Discount Code', 'Booking Ref', 'First Name', 'Last Name', 'Email', 'Dates', 'Room',
+  'Guests', 'Payment', 'Retreat Total (£)', 'Discount (£)',
+];
+
 function isPayment(data) {
   return data.type === 'payment';
 }
@@ -610,6 +620,7 @@ function handlePayment(data) {
       data.stripePaymentIntent || '',
     ]);
     markBookingPaid(data);
+    logDiscountBooking(data);
   } finally {
     lock.releaseLock();
   }
@@ -633,6 +644,77 @@ function paymentAlreadyLogged(sheet, sessionId) {
   const column = PAYMENT_HEADERS.indexOf('Stripe Session') + 1;
   const ids = sheet.getRange(2, column, sheet.getLastRow() - 1, 1).getValues();
   return ids.some(function (row) { return row[0] === sessionId; });
+}
+
+/** Adds a booking made with a discount code to "Discount Codes". */
+function logDiscountBooking(data) {
+  // The balance payment of the same booking is not counted a second time.
+  if (!data.discountCode || data.payment === 'balance') return;
+  getOrCreateDiscountSheet().appendRow([
+    new Date(),
+    data.discountCode,
+    data.ref || '',
+    data.firstName || '',
+    data.lastName || '',
+    data.email || '',
+    data.dates || '',
+    roomLabelEn(data),
+    data.guests || '',
+    PAYMENT_LABELS_EN[data.payment] || data.payment,
+    data.total || '',
+    data.discount || '',
+  ]);
+}
+
+function getOrCreateDiscountSheet() {
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(DISCOUNT_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(DISCOUNT_SHEET_NAME);
+    sheet.appendRow(DISCOUNT_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, DISCOUNT_HEADERS.length).setFontWeight('bold');
+  }
+  if (!ss.getSheetByName(DISCOUNT_SUMMARY_SHEET_NAME)) {
+    const summary = ss.insertSheet(DISCOUNT_SUMMARY_SHEET_NAME);
+    summary.getRange('A1').setFormula(
+      "=QUERY('" + DISCOUNT_SHEET_NAME + "'!B:L, \"select B, count(C), sum(I), sum(K), sum(L) " +
+      "where B is not null group by B order by count(C) desc " +
+      "label count(C) 'Bookings', sum(I) 'Guests', sum(K) 'Revenue (£)', sum(L) 'Discount given (£)'\", 1)"
+    );
+    summary.getRange(1, 1, 1, 5).setFontWeight('bold');
+    summary.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+/**
+ * Run once from the editor (function dropdown → Run) to add bookings paid
+ * before this tab existed. Reads "Payments" and skips bookings already listed.
+ * Those rows have no Discount (£): "Payments" never stored it.
+ */
+function backfillDiscountCodes() {
+  const payments = getSpreadsheet().getSheetByName(PAYMENTS_SHEET_NAME);
+  if (!payments || payments.getLastRow() < 2) return;
+  const sheet = getOrCreateDiscountSheet();
+  const col = function (name) { return PAYMENT_HEADERS.indexOf(name); };
+  const listed = sheet.getLastRow() > 1
+    ? sheet.getRange(2, 3, sheet.getLastRow() - 1, 1).getValues().map(function (r) { return r[0]; })
+    : [];
+  const rows = payments.getRange(2, 1, payments.getLastRow() - 1, PAYMENT_HEADERS.length).getValues();
+  let added = 0;
+  rows.forEach(function (r) {
+    const code = r[col('Discount Code')];
+    const ref = r[col('Booking Ref')];
+    if (!code || r[col('Payment')] === PAYMENT_LABELS_EN.balance || listed.indexOf(ref) !== -1) return;
+    sheet.appendRow([
+      r[col('Paid At')], code, ref, r[col('First Name')], r[col('Last Name')], r[col('Email')],
+      r[col('Dates')], r[col('Room')], r[col('Guests')], r[col('Payment')], r[col('Retreat Total (£)')], '',
+    ]);
+    listed.push(ref);
+    added++;
+  });
+  Logger.log('backfillDiscountCodes: added ' + added + ' booking(s)');
 }
 
 /** Updates the Status cell of the booking's row in "Bookings", if there is one. */
