@@ -676,27 +676,44 @@ function getOrCreateDiscountSheet() {
     sheet.getRange(1, 1, 1, DISCOUNT_HEADERS.length).setFontWeight('bold');
   }
   if (!ss.getSheetByName(DISCOUNT_SUMMARY_SHEET_NAME)) {
-    const summary = ss.insertSheet(DISCOUNT_SUMMARY_SHEET_NAME);
-    summary.getRange('A1').setFormula(
-      "=QUERY('" + DISCOUNT_SHEET_NAME + "'!B:L, \"select B, count(C), sum(I), sum(K), sum(L) " +
-      "where B is not null group by B order by count(C) desc " +
-      "label count(C) 'Bookings', sum(I) 'Guests', sum(K) 'Revenue (£)', sum(L) 'Discount given (£)'\", 1)"
-    );
-    summary.getRange(1, 1, 1, 5).setFontWeight('bold');
-    summary.setFrozenRows(1);
+    writeDiscountSummary(ss.insertSheet(DISCOUNT_SUMMARY_SHEET_NAME));
   }
   return sheet;
 }
 
 /**
- * Run once from the editor (function dropdown → Run) to add bookings paid
- * before this tab existed. Reads "Payments" and skips bookings already listed.
+ * Totals per code. Plain COUNTIF/SUMIF formulas rather than QUERY: QUERY
+ * fails with #VALUE! while a column is still empty, before the first booking.
+ */
+function writeDiscountSummary(summary) {
+  const src = "'" + DISCOUNT_SHEET_NAME + "'!";
+  const sumOf = function (col) {
+    return '=ARRAYFORMULA(IF(A2:A="",,SUMIF(' + src + 'B2:B,A2:A,' + src + col + '2:' + col + ')))';
+  };
+  summary.clear();
+  summary.getRange(1, 1, 1, 5).setValues([['Discount Code', 'Bookings', 'Guests', 'Revenue (£)', 'Discount given (£)']])
+    .setFontWeight('bold');
+  summary.getRange('A2').setFormula('=IFERROR(SORT(UNIQUE(FILTER(' + src + 'B2:B,' + src + 'B2:B<>""))),"")');
+  summary.getRange('B2').setFormula('=ARRAYFORMULA(IF(A2:A="",,COUNTIF(' + src + 'B2:B,A2:A)))');
+  summary.getRange('C2').setFormula(sumOf('I'));
+  summary.getRange('D2').setFormula(sumOf('K'));
+  summary.getRange('E2').setFormula(sumOf('L'));
+  summary.setFrozenRows(1);
+}
+
+/**
+ * Run from the editor (function dropdown → Run) to add bookings paid before
+ * this tab existed, and to rebuild "Discount Summary". Reads "Payments" and
+ * skips bookings already listed, so it is safe to run again.
  * Those rows have no Discount (£): "Payments" never stored it.
  */
 function backfillDiscountCodes() {
-  const payments = getSpreadsheet().getSheetByName(PAYMENTS_SHEET_NAME);
-  if (!payments || payments.getLastRow() < 2) return;
+  const ss = getSpreadsheet();
   const sheet = getOrCreateDiscountSheet();
+  // Also rewrites the summary formulas, which fixes a tab made by an older version.
+  writeDiscountSummary(ss.getSheetByName(DISCOUNT_SUMMARY_SHEET_NAME));
+  const payments = ss.getSheetByName(PAYMENTS_SHEET_NAME);
+  if (!payments || payments.getLastRow() < 2) return;
   const col = function (name) { return PAYMENT_HEADERS.indexOf(name); };
   const listed = sheet.getLastRow() > 1
     ? sheet.getRange(2, 3, sheet.getLastRow() - 1, 1).getValues().map(function (r) { return r[0]; })
