@@ -121,7 +121,7 @@ const en = {
           closingImageAlt: "A table set for dinner by a window overlooking the sea",
           ctaEyebrow: "Start the Conversation",
           ctaTitle: "Ready for Menorca?",
-          ctaText: "A £150 deposit secures your place on a 2027 retreat. Get in touch to reserve yours, or plan a private retreat for your own group, any week of the year.",
+          ctaText: "A £300 deposit secures your place on a 2027 retreat. Get in touch to reserve yours, or plan a private retreat for your own group, any week of the year.",
           ctaBtn: "Enquire About Menorca",
           ctaPrice: "From £1,700 per person",
           ctaPriceNote: "(subject to change)",
@@ -133,7 +133,7 @@ const en = {
             { q: "How much does the retreat cost?", a: "From £1,700 per person. The price depends on the room you choose, and is subject to change until your booking is confirmed." },
             { q: "What's included?", a: "Accommodation at Barceló Nura, all meals, coaching and matchplay, local transport, activities and island experiences, and private transfers to and from Mahón Airport." },
             { q: "Are flights included?", a: "No. Flights and travel insurance are not included. Our team can advise on the best routes." },
-            { q: "How do I secure my place?", a: "A £150 deposit per person secures your place. The total balance is due 30 days before the start date." },
+            { q: "How do I secure my place?", a: "A £300 deposit per person secures your place. The total balance is due 6 weeks before the start date." },
             { q: "What if I need to cancel?", a: "Cancel more than 1 month before the start date and you get a full refund, including your deposit. Cancellations less than 1 month before the start date are not refunded." },
             { q: "Can a non-playing partner come along?", a: "Yes. Non-playing partners are welcome, and their days can be shaped around what they enjoy." },
             { q: "What about dietary requirements?", a: "Tell us when you book and we will make sure every meal on the retreat accounts for them." },
@@ -871,7 +871,7 @@ const en = {
           location: "Balearic Islands · Spain",
           tagline: "Mediterranean Sanctuary",
           dates: "5 Days · All-Inclusive",
-          spots: "£150 Deposit",
+          spots: "£300 Deposit",
           explore: "Explore"
         },
         upcoming: {
