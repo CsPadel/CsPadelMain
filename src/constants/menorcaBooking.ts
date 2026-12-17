@@ -67,10 +67,10 @@ export function roomLabel(room: RoomType, tier?: RoomTier | ''): string {
   return tier ? `${ROOM_TIER_LABELS[tier]} · ${ROOM_TYPE_LABELS[room]}` : ROOM_TYPE_LABELS[room];
 }
 
-/** From the booking terms: a £150 deposit per person secures a place. */
-export const DEPOSIT_PER_PERSON = 150;
-/** The total balance is due 30 days before the start date. */
-export const BALANCE_DUE_DAYS_BEFORE = 30;
+/** From the booking terms: a £300 deposit per person secures a place. */
+export const DEPOSIT_PER_PERSON = 300;
+/** The total balance is due 6 weeks (42 days) before the start date. */
+export const BALANCE_DUE_DAYS_BEFORE = 42;
 /** Bookings close 15 days before the start date. */
 export const BOOKING_CLOSES_DAYS_BEFORE = 15;
 /** Larger groups are a private retreat, handled through an enquiry. */
@@ -78,7 +78,7 @@ export const MAX_GUESTS = 6;
 
 /**
  * Discount codes, as percent off the whole retreat price. Codes are matched
- * ignoring case and spaces. The deposit stays £150 per person; the discount
+ * ignoring case and spaces. The deposit stays £300 per person; the discount
  * comes off the balance (or off the full amount when paying in full).
  * To add one: 'CODE': percent. To stop one: delete its line.
  */
@@ -157,7 +157,7 @@ export function quote(
   const subtotalPence = pricePerPerson * 100 * guests;
   const totalPence = pricePerPerson * (100 - discountPercent) * guests;
   const balanceDue = balanceDueDate(date);
-  // Guests can choose to pay everything now. Inside the 30-day window the
+  // Guests can choose to pay everything now. Inside the 6-week window the
   // balance is already due, so they always pay it all.
   const payingInFull = Boolean(options.payInFull) || now.getTime() >= utcDate(balanceDue).getTime();
   const dueNowPence = payingInFull ? totalPence : DEPOSIT_PER_PERSON * 100 * guests;
