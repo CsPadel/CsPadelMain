@@ -191,6 +191,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
   const [discount, setDiscount] = useState<Discount | undefined>();
   const [codeInput, setCodeInput] = useState('');
   const [codeError, setCodeError] = useState(false);
+  const [codeChecking, setCodeChecking] = useState(false);
   const [payInFull, setPayInFull] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending' | 'requested' | 'failed'>('idle');
@@ -238,10 +239,28 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
   // Inside the 6-week window the full amount is due anyway: no choice to make.
   const mustPayInFull = quote(date, tier, room, guests).payingInFull;
 
-  const applyCode = () => {
-    const found = findDiscount(codeInput);
+  const applyCode = async () => {
+    if (!codeInput.trim() || codeChecking) return;
+    // The site's permanent codes are known here; one-time codes from the
+    // team's sheet are checked by /api/discount.
+    let found = findDiscount(codeInput);
+    if (!found) {
+      setCodeChecking(true);
+      try {
+        const res = await fetch('/api/discount', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: codeInput }),
+        });
+        const data = (await res.json()) as { valid?: boolean; code?: string; percent?: number };
+        if (res.ok && data.valid && data.code && data.percent) found = { code: data.code, percent: data.percent };
+      } catch {
+        /* treated as not valid */
+      }
+      setCodeChecking(false);
+    }
     setDiscount(found);
-    setCodeError(!found && codeInput.trim() !== '');
+    setCodeError(!found);
   };
 
   const removeCode = () => {
@@ -331,9 +350,17 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(booking),
       });
-      const data = (await res.json()) as { url?: string };
+      const data = (await res.json()) as { url?: string; error?: string };
       if (res.ok && data.url) {
         window.location.href = data.url;
+        return;
+      }
+      // A one-time code used by someone else since it was applied: drop it
+      // and let the guest see the new total before paying.
+      if (data.error === 'invalid_discount') {
+        removeCode();
+        setError(t('bookingForm.discount.noLongerValid'));
+        setStatus('idle');
         return;
       }
     } catch {
@@ -835,7 +862,7 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') {
                                   e.preventDefault();
-                                  applyCode();
+                                  void applyCode();
                                 }
                               }}
                               placeholder={t('bookingForm.discount.placeholder')}
@@ -845,11 +872,11 @@ export function BookingFormModal({ open, onClose, locale: localeProp }: BookingF
                             />
                             <button
                               type="button"
-                              onClick={applyCode}
-                              disabled={!codeInput.trim()}
+                              onClick={() => void applyCode()}
+                              disabled={!codeInput.trim() || codeChecking}
                               className="flex-shrink-0 px-4 py-2 rounded-full border border-brand-gold/60 text-brand-gold-deep text-[10px] uppercase tracking-[0.22em] font-semibold hover:bg-brand-gold hover:text-brand-dark disabled:opacity-30 disabled:pointer-events-none transition-colors"
                             >
-                              {t('bookingForm.discount.apply')}
+                              {codeChecking ? t('bookingForm.discount.checking') : t('bookingForm.discount.apply')}
                             </button>
                           </div>
                           {codeError && (

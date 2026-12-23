@@ -81,10 +81,29 @@ function isPayment(data) {
   return data.type === 'payment';
 }
 
+// One-time discount codes, made from the sheet's "Discount codes" menu or
+// typed straight into the "One-time Codes" tab (Code, Discount (%) and an
+// optional Expires date as DD/MM/YYYY; Status can stay empty). Each
+// works for one booking: the website checks it here before checkout, and the
+// first payment made with it marks it Used. An optional expiry date stops an
+// unused code after that day.
+const ONE_TIME_SHEET_NAME = 'One-time Codes';
+const ONE_TIME_HEADERS = [
+  'Code', 'Discount (%)', 'Expires', 'Status', 'Created', 'Note',
+  'Used By', 'Email', 'Booking Ref', 'Used On',
+];
+const ONE_TIME_AVAILABLE = 'Available';
+const ONE_TIME_USED = 'Used';
+
+function isCodeCheck(data) {
+  return data.type === 'code-check';
+}
+
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     if (isPayment(data)) return jsonResponse(handlePayment(data));
+    if (isCodeCheck(data)) return jsonResponse(handleCodeCheck(data));
     if (isBooking(data)) appendBookingToSheet(data);
     else appendToSheet(data);
     notifyBrevo(data);
@@ -621,6 +640,7 @@ function handlePayment(data) {
     ]);
     markBookingPaid(data);
     logDiscountBooking(data);
+    markOneTimeCodeUsed(data);
   } finally {
     lock.releaseLock();
   }
@@ -732,6 +752,196 @@ function backfillDiscountCodes() {
     added++;
   });
   Logger.log('backfillDiscountCodes: added ' + added + ' booking(s)');
+}
+
+/* ─── One-time discount codes ───────────────────────────────── */
+
+/** Adds the "Discount codes" menu to the sheet each time it is opened. */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Discount codes')
+    .addItem('Generate one-time codes…', 'generateOneTimeCodes')
+    .addItem('Open the One-time Codes tab', 'openOneTimeCodesTab')
+    .addToUi();
+}
+
+/** Creates the tab if needed and shows it, for typing codes in by hand. */
+function openOneTimeCodesTab() {
+  getOrCreateOneTimeSheet().activate();
+}
+
+/**
+ * Asks for the discount, how many codes and an optional expiry date, writes
+ * the new codes to "One-time Codes" and shows them ready to copy.
+ */
+function generateOneTimeCodes() {
+  const ui = SpreadsheetApp.getUi();
+  const ask = function (title, prompt) {
+    const answer = ui.prompt(title, prompt, ui.ButtonSet.OK_CANCEL);
+    return answer.getSelectedButton() === ui.Button.OK ? answer.getResponseText().trim() : null;
+  };
+
+  const percentText = ask('One-time codes (1/4)', 'Discount, as percent off the retreat price (e.g. 10):');
+  if (percentText === null) return;
+  const percent = Number(percentText.replace('%', ''));
+  if (!(percent >= 1 && percent <= 100) || Math.floor(percent) !== percent) {
+    ui.alert('The discount must be a whole number from 1 to 100.');
+    return;
+  }
+
+  const countText = ask('One-time codes (2/4)', 'How many codes? (1 to 100)');
+  if (countText === null) return;
+  const count = Number(countText);
+  if (!(count >= 1 && count <= 100) || Math.floor(count) !== count) {
+    ui.alert('Choose between 1 and 100 codes.');
+    return;
+  }
+
+  const expiryText = ask('One-time codes (3/4)', 'Expiry date, as DD/MM/YYYY (the code works until the end of that day). Leave empty for no expiry:');
+  if (expiryText === null) return;
+  let expires = '';
+  if (expiryText) {
+    expires = parseDayMonthYear(expiryText);
+    if (!expires) {
+      ui.alert('Write the date as DD/MM/YYYY, e.g. 31/03/2027.');
+      return;
+    }
+  }
+
+  const note = ask('One-time codes (4/4)', 'Note (optional), e.g. who the codes are for:');
+  if (note === null) return;
+
+  const sheet = getOrCreateOneTimeSheet();
+  const existing = {};
+  if (sheet.getLastRow() > 1) {
+    sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues().forEach(function (r) { existing[r[0]] = true; });
+  }
+  Object.keys(DISCOUNT_CODES_ON_SITE).forEach(function (c) { existing[c] = true; });
+
+  const codes = [];
+  while (codes.length < count) {
+    const code = randomCode();
+    if (existing[code]) continue;
+    existing[code] = true;
+    codes.push(code);
+  }
+  const now = new Date();
+  const rows = codes.map(function (code) {
+    return [code, percent, expires, ONE_TIME_AVAILABLE, now, note, '', '', '', ''];
+  });
+  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, ONE_TIME_HEADERS.length).setValues(rows);
+  if (expires) sheet.getRange(sheet.getLastRow() - rows.length + 1, 3, rows.length, 1).setNumberFormat('dd/mm/yyyy');
+
+  const summary = percent + '% off, one use each' + (expires ? ', until ' + expiryText : ', no expiry');
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:Arial,sans-serif;font-size:13px">' +
+      '<p>' + codes.length + ' code(s) – ' + escapeHtml(summary) + '. They are also in the "' + ONE_TIME_SHEET_NAME + '" tab.</p>' +
+      '<textarea readonly style="width:100%;height:220px;font-family:monospace;font-size:14px" onclick="this.select()">' +
+      codes.join('\n') + '</textarea></div>'
+  ).setWidth(360).setHeight(330);
+  ui.showModalDialog(html, 'New one-time codes');
+}
+
+// The site's permanent codes (src/constants/menorcaBooking.ts), so a new
+// one-time code never repeats one of them.
+const DISCOUNT_CODES_ON_SITE = { 'PADEL&RESTORE': true, PADELZEST10: true, 'PZCP202720!': true };
+
+/** Like CP-7KQ4-M2XD. No 0/O or 1/I/L, so the code is easy to read out. */
+function randomCode() {
+  const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 8; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+  return 'CP-' + out.slice(0, 4) + '-' + out.slice(4);
+}
+
+/** "31/03/2027" → that date, or '' if it isn't a real date. */
+function parseDayMonthYear(text) {
+  const m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/.exec(text);
+  if (!m) return '';
+  const date = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  return date.getDate() === Number(m[1]) && date.getMonth() === Number(m[2]) - 1 ? date : '';
+}
+
+function getOrCreateOneTimeSheet() {
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(ONE_TIME_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(ONE_TIME_SHEET_NAME);
+    sheet.appendRow(ONE_TIME_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, ONE_TIME_HEADERS.length).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+/** Codes are compared without spaces and in capitals, like the site's codes. */
+function normaliseCode(code) {
+  return String(code || '').replace(/\s+/g, '').toUpperCase();
+}
+
+/** The code's row number in "One-time Codes" and its values, or null. */
+function findOneTimeCode(code) {
+  const sheet = getSpreadsheet().getSheetByName(ONE_TIME_SHEET_NAME);
+  const wanted = normaliseCode(code);
+  if (!sheet || !wanted || sheet.getLastRow() < 2) return null;
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ONE_TIME_HEADERS.length).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (normaliseCode(rows[i][0]) === wanted) return { sheet: sheet, row: i + 2, values: rows[i] };
+  }
+  return null;
+}
+
+/** Past the end of the expiry day (in the script's time zone)? A date typed
+ * as text ("31/03/2027") counts too; an empty cell never expires. */
+function isExpired(expires) {
+  if (typeof expires === 'string' && expires.trim()) expires = parseDayMonthYear(expires.trim()) || expires;
+  if (!(expires instanceof Date)) return false;
+  const end = new Date(expires.getFullYear(), expires.getMonth(), expires.getDate() + 1);
+  return new Date() >= end;
+}
+
+/**
+ * The website asks whether a one-time code can be used, before showing the
+ * discount and again before opening the Stripe payment page.
+ */
+function handleCodeCheck(data) {
+  const secret = PropertiesService.getScriptProperties().getProperty('PAYMENT_WEBHOOK_SECRET');
+  if (!secret || data.secret !== secret) return { status: 'error', message: 'unauthorized' };
+  const found = findOneTimeCode(data.code);
+  if (!found) return { status: 'success', valid: false, reason: 'unknown' };
+  const v = found.values;
+  // Codes typed in by hand may leave Status empty: that means available.
+  const status = String(v[3] || '').trim();
+  if (status && status.toLowerCase() !== ONE_TIME_AVAILABLE.toLowerCase()) {
+    return { status: 'success', valid: false, reason: 'used' };
+  }
+  if (isExpired(v[2])) return { status: 'success', valid: false, reason: 'expired' };
+  if (typeof v[2] === 'string' && v[2].trim() && !parseDayMonthYear(v[2].trim())) {
+    return { status: 'success', valid: false, reason: 'bad_expiry' };
+  }
+  // "10", or "10%" (which Sheets stores as 0.1).
+  let percent = Number(String(v[1]).replace('%', ''));
+  if (percent > 0 && percent < 1) percent = Math.round(percent * 100);
+  if (!(percent >= 1 && percent <= 100)) return { status: 'success', valid: false, reason: 'unknown' };
+  return { status: 'success', valid: true, code: normaliseCode(v[0]), percent: percent };
+}
+
+/** The first payment made with a one-time code (deposit or full) uses it up. */
+function markOneTimeCodeUsed(data) {
+  if (!data.discountCode || data.payment === 'balance') return;
+  const found = findOneTimeCode(data.discountCode);
+  if (!found) return;
+  const name = ((data.firstName || '') + ' ' + (data.lastName || '')).trim();
+  // Two guests paying with the same code at the same moment can both get
+  // through; the second is noted here so the team can see it.
+  const usedBefore = String(found.values[3] || '').trim().toLowerCase() === ONE_TIME_USED.toLowerCase();
+  found.sheet.getRange(found.row, 4, 1, 1).setValue(ONE_TIME_USED);
+  if (usedBefore) {
+    const note = found.values[5] ? found.values[5] + ' | ' : '';
+    found.sheet.getRange(found.row, 6).setValue(note + 'Also used by ' + name + ' (' + (data.ref || '') + ')');
+    return;
+  }
+  found.sheet.getRange(found.row, 7, 1, 4).setValues([[name, data.email || '', data.ref || '', new Date()]]);
 }
 
 /** Updates the Status cell of the booking's row in "Bookings", if there is one. */

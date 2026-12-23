@@ -22,7 +22,6 @@ import {
   MAX_GUESTS,
   ROOM_TIERS,
   ROOM_TYPES,
-  findDiscount,
   findRetreatDate,
   isBookable,
   quote,
@@ -39,6 +38,7 @@ import {
   setMetadata,
   toLocale,
 } from './_lib/payments.js';
+import { resolveDiscount } from './_lib/discounts.js';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -85,7 +85,8 @@ export async function POST(request: Request): Promise<Response> {
   }
   if (!EMAIL_PATTERN.test(email)) return json({ error: 'invalid_email' }, 400);
 
-  const discount = body.discountCode ? findDiscount(body.discountCode) : undefined;
+  // Checked again here (a one-time code may have been used since the guest applied it).
+  const discount = body.discountCode ? await resolveDiscount(body.discountCode) : undefined;
   if (body.discountCode && !discount) return json({ error: 'invalid_discount' }, 400);
 
   const q = quote(date, tier, room, guests, discount, { payInFull: body.payment === 'full' });
