@@ -121,7 +121,7 @@ const fr = {
           closingImageAlt: "Une table dressée pour le dîner près d'une fenêtre donnant sur la mer",
           ctaEyebrow: "Entamons la Conversation",
           ctaTitle: "Prêt pour Minorque ?",
-          ctaText: "Un acompte de 150 £ garantit votre place pour une retraite 2027. Contactez-nous pour réserver la vôtre, ou organisez une retraite privée pour votre propre groupe, n'importe quelle semaine de l'année.",
+          ctaText: "Un acompte de 300 £ garantit votre place pour une retraite 2027. Contactez-nous pour réserver la vôtre, ou organisez une retraite privée pour votre propre groupe, n'importe quelle semaine de l'année.",
           ctaBtn: "Se Renseigner sur Minorque",
           ctaPrice: "À partir de 1 700 £ par personne",
           ctaPriceNote: "(sous réserve de modification)",
@@ -133,7 +133,7 @@ const fr = {
             { q: "Combien coûte la retraite ?", a: "À partir de 1 700 £ par personne. Le prix dépend de la chambre choisie et peut changer jusqu'à la confirmation de votre réservation." },
             { q: "Qu'est-ce qui est inclus ?", a: "L'hébergement au Barceló Nura, tous les repas, le coaching et les matchs, le transport local, les activités et expériences sur l'île, et les transferts privés depuis et vers l'aéroport de Mahón." },
             { q: "Les vols sont-ils inclus ?", a: "Non. Les vols et l'assurance voyage ne sont pas inclus. Notre équipe peut vous conseiller sur les meilleurs itinéraires." },
-            { q: "Comment réserver ma place ?", a: "Un acompte de 150 £ par personne garantit votre place. Le solde total est dû 30 jours avant la date de début." },
+            { q: "Comment réserver ma place ?", a: "Un acompte de 300 £ par personne garantit votre place. Le solde total est dû 6 semaines avant la date de début." },
             { q: "Et si je dois annuler ?", a: "Si vous annulez plus d'un mois avant la date de début, vous êtes intégralement remboursé, acompte compris. Les annulations à moins d'un mois de la date de début ne sont pas remboursées." },
             { q: "Un partenaire qui ne joue pas peut-il venir ?", a: "Oui. Les partenaires non joueurs sont les bienvenus, et leurs journées peuvent être pensées autour de ce qu'ils aiment." },
             { q: "Et les régimes alimentaires ?", a: "Indiquez-le-nous à la réservation et nous veillerons à ce que chaque repas de la retraite en tienne compte." },
@@ -871,7 +871,7 @@ const fr = {
           location: "Îles Baléares · Espagne",
           tagline: "Sanctuaire Méditerranéen",
           dates: "5 Jours · Tout Compris",
-          spots: "Acompte 150 £",
+          spots: "Acompte 300 £",
           explore: "Découvrir"
         },
         upcoming: {
